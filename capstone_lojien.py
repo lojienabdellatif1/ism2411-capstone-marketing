@@ -8,9 +8,9 @@ Business Questions:
   2. Is the TV budget worth spending that much on? How much does it contribute to the overall sales?
   3. What is the best campaign type per channel?
 
-AI Disclosure: Used Claude to help with code
-structure, debugging, and explaining pandas. I chose the questions and
-wrote my own interpretation of the findings.
+AI Disclosure: I Used Claude to help with code
+structure, debugging, and explaining pandas, as well as writing syntax and generating repetative code that I explained to it. I chose the questions and
+wrote my own interpretation of the findings, as well as checking the AI for mistakes or things I wanted to change.
 """
 
 import os
@@ -121,7 +121,7 @@ print(channel_summary.sort_values("roas", ascending=False).round(2))
 # Total spend and revenue per month, then ROAS = total revenue / total spend
 monthly = df.groupby("month")[["spend", "revenue"]].sum()
 monthly["roas"] = monthly["revenue"] / monthly["spend"]
-print("\nMonthly totals and ROAS:")
+print("Monthly totals and ROAS:")
 print(monthly.round(2))
 
 # Compare the AVERAGE holiday month (Nov-Dec) to the average normal month (Jan-Oct)
@@ -165,7 +165,57 @@ plt.savefig("charts/q1_holiday_lift.png", dpi=150)
 plt.show()
 
 # Finding: An average holiday month has 2.14x the spend and 2.20x the revenue of a
-# Jan-Oct month, but ROAS only moves from 1.41 to 1.46, so the holidays scale
+# regular month, but ROAS only moves from 1.41 to 1.46, so the holidays scale
 # results up without making each dollar work much harder.
-#the holiday season is a proportionally a scale up, the holidays are a safe time to spend this much on ads but its not a bargain. Howver, November beats December in revenue, so a reccomendation would be to shift some of the December budget to November so we can maximize revenue and clicks.
+#the holiday season is a proportionally a scale up, the holidays are a safe time to spend this much on ads but its not a bargain. However, November beats December in revenue, so a reccomendation would be to shift some of the December budget to November so we can maximize revenue and clicks.
 
+# ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
+# Q2: Is Television's large budget paying off compared to other channels?
+
+# Totals per channel, plus each channel's share of company spend and revenue
+channel_summary = df.groupby("channel")[["spend", "revenue", "profit"]].sum()
+channel_summary["roas"] = channel_summary["revenue"] / channel_summary["spend"]
+channel_summary["spend_share"] = channel_summary["spend"] / channel_summary["spend"].sum() * 100
+channel_summary["revenue_share"] = channel_summary["revenue"] / channel_summary["revenue"].sum() * 100
+channel_summary = channel_summary.sort_values("roas", ascending=False)
+print("Channel summary:")
+print(channel_summary.round(2))
+
+# What share of TV campaign-days actually made a profit?
+tv_days = df[df["channel"] == "Television"]
+share_profitable = (tv_days["profit"] > 0).mean() * 100
+print(f"Only {share_profitable:.1f}% of Television campaign-days were profitable")
+
+# Chart: left = ROAS per channel (bar, TV highlighted red), right = share of spend vs revenue
+bar_colors = ["#dd82db" if ch == "Television" else "#8b2fa2" for ch in channel_summary.index]
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
+
+# Left: horizontal bars sorted by ROAS, red dashed line = break-even
+ax1.barh(channel_summary.index, channel_summary["roas"], color=bar_colors)
+ax1.invert_yaxis()   # best channel on top
+ax1.axvline(1, color="red", linestyle="--", linewidth=1)
+ax1.set_title("Television returns about 54 cents per $1 spent")
+ax1.set_xlabel("ROAS (revenue per $1 of ad spend)")
+ax1.set_ylabel("Channel")
+for i, v in enumerate(channel_summary["roas"]):
+    ax1.text(v + 0.1, i, f"{v:.2f}", va="center", fontsize=9)
+
+# Right: side by side bars of budget share vs revenue share
+x = range(len(channel_summary))
+width = 0.4
+ax2.bar([i - width / 2 for i in x], channel_summary["spend_share"], width, color="#ffbce4", label="Share of ad spend")
+ax2.bar([i + width / 2 for i in x], channel_summary["revenue_share"], width, color="#a7f0e2", label="Share of revenue")
+ax2.set_xticks(list(x))
+ax2.set_xticklabels(channel_summary.index, rotation=30, ha="right")
+ax2.set_title("Television: 54% of the budget, 20% of the revenue")
+ax2.set_xlabel("Channel")
+ax2.set_ylabel("Share of company total (%)")
+ax2.legend()
+
+plt.tight_layout()
+plt.savefig("charts/q2_tv_worth.png", dpi=150)
+plt.show()
+
+#Findings: According to the data, only 8.9% of Television campaign-days were profitable, and Television has the lowest ROAS of all channels at 0.54. It also has the highest spend share at 54% but only contributes 20% of the revenue. This suggests that the TV budget is not worth spending that much on, as it is not contributing significantly to overall sales and is not efficient compared to other channels.
+# My reccomendation is not to completely cut TV budgest, but I would reccomend that we gradually focus the ad spend on 1) Email and 2) Paid Search , since they both have high ROAS with Email at 10.03 ROAS and Paid search at 4.13 ROAS, but not to move it all suddenly so we can keep our budget balanced and see if ROAS holds. 
+# And combined, Email and Paid Search make up 56.27% of revenue share, which is a significant enough amount to shift our ad spend budget there. 
