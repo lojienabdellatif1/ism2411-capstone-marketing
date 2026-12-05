@@ -274,7 +274,7 @@ plt.savefig("charts/q3_campaign_type.png", dpi=150)
 plt.show()
 
 # Findings: I found that Retargeting (which is basically calling people back to your products after they have already interacted with it)
-# is the best campaign type in all 6 channels, and that the ROAS gap across channels is 18.5x, while the ROAS gap across campaign types is only 3.0x. This suggests that the channel you pick matters more than the campaign type you pick, but Retargeting is a consistently strong choice across all channels. My recommendation would be to focus on Retargeting campaigns, especially in high-performing channels like Email and Paid Search, to maximize efficiency and returns on ad spend.
+# is the best campaign type in all 6 channels, and that the ROAS gap across channels is 18.6x, while the ROAS gap across campaign types is only 3.7x. This suggests that the channel you pick matters more than the campaign type you pick, but Retargeting is a consistently strong choice across all channels. My recommendation would be to focus on Retargeting campaigns, especially in high-performing channels like Email and Paid Search, to maximize efficiency and returns on ad spend.
 # these findings also support the fact that TV still has the lowest ROAS, howver if we focus on retargeting campaigns in the TV channel, I think we could increase our ROAS and make our ad spend effecient. I would recommend that we test retargeting campaigns in the TV channel to see if we can improve its performance, while still focusing on high-performing channels like Email and Paid Search for our main ad spend.
 
 
