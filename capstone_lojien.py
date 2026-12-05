@@ -33,7 +33,7 @@ print(df.isnull().sum())
 # Reason: "Campaign Type" -> "campaign_type" so we can type df["campaign_type"] without mistakes, and so we can use the column names in code without spaces
 df.columns = df.columns.str.lower().str.replace(" ", "_")
 
-# Parse dates in three known formats, one at a time
+# dates in three known formats, one at a time
 # Reason: the column mixes 2025-01-05, 01/05/2025 (month first, verified against
 # neighboring rows), and "January 8 2025"
 raw_dates = df["date"]
@@ -42,13 +42,13 @@ parsed_dates = parsed_dates.fillna(pd.to_datetime(raw_dates, format="%m/%d/%Y", 
 parsed_dates = parsed_dates.fillna(pd.to_datetime(raw_dates, format="%B %d %Y", errors="coerce"))
 df["date"] = parsed_dates
 
-# Drop rows with no usable date (blank, TBD, pending, unknown, 00/00/0000)
+# Droped rows with no usable date (blank, TBD, pending, unknown, 00/00/0000)
 # Reason: the holiday question needs the month, and a guessed date would corrupt it
 rows_before = len(df)
 df = df.dropna(subset=["date"])
 print("Rows dropped for bad/missing date:", rows_before - len(df))
 
-# Convert spend and revenue from text like "$1,575.60" to numbers
+# Convert spend and revenue from text to numbers
 # Reason: pandas can't add or divide strings, so ROAS would not work without the conversion
 for money_col in ["spend", "revenue"]:
     df[money_col] = df[money_col].str.replace("$", "", regex=False)
@@ -58,7 +58,7 @@ for money_col in ["spend", "revenue"]:
 # Reason: the data dictionary says negative = refunds beat sales that day.
 # That is real money lost that I need to show, and deleting it would make every channel look better than it is.
 
-# Fix channel typos: trim spaces, lowercase, fix misspellings, then Title Case
+# Fixed channel typos: trim spaces, lowercase, fix misspellings, then Title Case
 # Reason: "paid serch", "Socail Media", "EMAIL" and " Email" would each show up
 # as their own channel and split the real totals
 df["channel"] = df["channel"].str.strip().str.lower()
@@ -86,11 +86,11 @@ df["conversions"] = df["conversions"].fillna(
 )
 
 print("Clean shape:", df.shape)
-print(df["channel"].value_counts())   # should show exactly 6 channels
-print(df.isnull().sum())              # should be all zeros
+print(df["channel"].value_counts())   
+print(df.isnull().sum()) 
 
 # ── 3. DERIVED COLUMNS ────────────────────────────────────────
-# Month number for the question about black friday (Q1)
+# Month number for the question about holiday season (Q1)
 df["month"] = df["date"].dt.month
 
 # Label each row as holiday season (Nov-Dec) or the rest of the year
@@ -103,7 +103,7 @@ df["profit"] = df["revenue"] - df["spend"]
 
 # NOTE: i did not make a per-row ROAS or conversion-rate column.
 # Reason: averaging row-level ratios gives small days the same weight as huge days.
-# Correct way: sum revenue and spend first, then divide (done in each question below).
+# Correct way: sum revenue and spend first, then divide 
 
 # ── 4. DESCRIPTIVE SUMMARY ───────────────────────────────────
 print("Descriptive stats (clean):")
