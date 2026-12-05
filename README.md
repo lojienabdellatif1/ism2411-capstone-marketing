@@ -1,6 +1,6 @@
 #Marketing Campaign Analysis (ISM2411 Capstone)
 
-🎥 Video: [PASTE YOUTUBE LINK HERE]
+🎥 Video: https://youtu.be/I1_zvklPWUo
 
 #How to run
 #1. Install Python 3 and the packages: `pip install pandas matplotlib seaborn`
