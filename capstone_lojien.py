@@ -251,7 +251,7 @@ print(f"ROAS gap across campaign types: {type_roas.max() / type_roas.min():.1f}x
 # categories). Each panel has its own y-axis so Email's big numbers don't
 # squash Television's small ones.
 fig, axes = plt.subplots(2, 3, figsize=(14, 8))
-bar_colors = ["#58aed2", "#fbec88", "#fa8ce6", "#9a8fff"]   # Retargeting highlighted in blue
+bar_colors = ["#58aed2", "#f1b850", "#fa8ce6", "#9a8fff"]   # Retargeting highlighted in blue
 
 for ax, channel in zip(axes.flatten(), channel_order):
     values = roas_grid.loc[channel]
@@ -267,7 +267,7 @@ for ax, channel in zip(axes.flatten(), channel_order):
         ax.text(bar.get_x() + bar.get_width() / 2, v + values.max() * 0.02, f"{v:.2f}",
                 ha="center", fontsize=9, bbox=dict(facecolor="white", edgecolor="none", pad=1))
 
-fig.suptitle("Retargeting (blue) is the best campaign type in all 6 channels"
+fig.suptitle("Retargeting (blue) is the best campaign type in all 6 channels\n"
              "Red dashed line = break-even (ROAS 1.0). Each chart has its own scale.", fontsize=13)
 plt.tight_layout(rect=[0, 0, 1, 0.94])
 plt.savefig("charts/q3_campaign_type.png", dpi=150)
