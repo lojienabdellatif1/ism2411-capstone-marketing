@@ -54,9 +54,9 @@ for money_col in ["spend", "revenue"]:
     df[money_col] = df[money_col].str.replace("$", "", regex=False)
     df[money_col] = df[money_col].str.replace(",", "", regex=False).astype(float)
 
-# NOTE: negative revenue rows are KEPT
+# NOTE: negative revenue rows are kept, not dropped
 # Reason: the data dictionary says negative = refunds beat sales that day.
-# That is real money lost, and deleting it would make every channel look better than it is.
+# That is real money lost that I need to show, and deleting it would make every channel look better than it is.
 
 # Fix channel typos: trim spaces, lowercase, fix misspellings, then Title Case
 # Reason: "paid serch", "Socail Media", "EMAIL" and " Email" would each show up
@@ -116,7 +116,7 @@ print("\nChannel summary (sorted by ROAS):")
 print(channel_summary.sort_values("roas", ascending=False).round(2))
 
 # ── 5. BUSINESS QUESTION 1 ────────────────────────────────────
-# Q1: How much do November and December (black friday) change spending and results, and is the holiday season actually more efficient?
+# Q1:  How much do November and December change spending and results, and is the holiday season actually more efficient?
 
 # Total spend and revenue per month, then ROAS = total revenue / total spend
 monthly = df.groupby("month")[["spend", "revenue"]].sum()
@@ -124,7 +124,7 @@ monthly["roas"] = monthly["revenue"] / monthly["spend"]
 print("Monthly totals and ROAS:")
 print(monthly.round(2))
 
-# Compare the AVERAGE holiday month (Nov-Dec) to the average normal month (Jan-Oct)
+# Compare the average holiday month (Nov-Dec) to the average normal month (Jan-Oct)
 # Reason: comparing 2 holiday months to 10 normal months in raw totals would be unfair
 normal_months = monthly.loc[1:10]
 holiday_months = monthly.loc[[11, 12]]
@@ -170,7 +170,7 @@ plt.show()
 #the holiday season is a proportionally a scale up, the holidays are a safe time to spend this much on ads but its not a bargain. However, November beats December in revenue, so a reccomendation would be to shift some of the December budget to November so we can maximize revenue and clicks.
 
 # ── 6. BUSINESS QUESTION 2 ────────────────────────────────────
-# Q2: Is Television's large budget paying off compared to other channels?
+# Q2: Is the TV budget worth spending that much on? How much does it contribute to the overall sales?
 
 # Totals per channel, plus each channel's share of company spend and revenue
 channel_summary = df.groupby("channel")[["spend", "revenue", "profit"]].sum()
@@ -221,8 +221,7 @@ plt.show()
 # And combined, Email and Paid Search make up 56.27% of revenue share, which is a significant enough amount to shift our ad spend budget there. 
 
 # ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
-# Q3: Which campaign type works best within each channel, and does the
-#     campaign type matter more than the channel you pick?
+# Q3: What is the best campaign type per channel, and does the campaign type matter more than just the channel we pick?
 
 # re-did display order so the charts read best to worst
 channel_order = ["Email", "Paid Search", "Social Media", "Display", "Influencer", "Television"]
