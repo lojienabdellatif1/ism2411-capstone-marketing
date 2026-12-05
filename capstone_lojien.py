@@ -6,7 +6,7 @@ Date:   December 6th 2026
 Business Questions:
   1. How much do November and December change spending and results, and is the holiday season actually more efficient?
   2. Is the TV budget worth spending that much on? How much does it contribute to the overall sales?
-  3. What is the best campaign type per channel?
+  3. What is the best campaign type per channel, and does the campaign type matter more than just the channel we pick?
 
 AI Disclosure: I Used Claude to help with code
 structure, debugging, and explaining pandas, as well as writing syntax and generating repetative code that I explained to it. I chose the questions and
@@ -219,3 +219,66 @@ plt.show()
 #Findings: According to the data, only 8.9% of Television campaign-days were profitable, and Television has the lowest ROAS of all channels at 0.54. It also has the highest spend share at 54% but only contributes 20% of the revenue. This suggests that the TV budget is not worth spending that much on, as it is not contributing significantly to overall sales and is not efficient compared to other channels.
 # My reccomendation is not to completely cut TV budgest, but I would reccomend that we gradually focus the ad spend on 1) Email and 2) Paid Search , since they both have high ROAS with Email at 10.03 ROAS and Paid search at 4.13 ROAS, but not to move it all suddenly so we can keep our budget balanced and see if ROAS holds. 
 # And combined, Email and Paid Search make up 56.27% of revenue share, which is a significant enough amount to shift our ad spend budget there. 
+
+# ── 7. BUSINESS QUESTION 3 ────────────────────────────────────
+# Q3: Which campaign type works best within each channel, and does the
+#     campaign type matter more than the channel you pick?
+
+# re-did display order so the charts read best to worst
+channel_order = ["Email", "Paid Search", "Social Media", "Display", "Influencer", "Television"]
+type_order = ["Retargeting", "Product Launch", "Promotion", "Awareness"]
+
+# Sum first, then divide, for each channel + campaign type pair
+# Reason: so that big days aren't averaged with small days
+pair = df.groupby(["channel", "campaign_type"])[["spend", "revenue", "clicks", "conversions"]].sum()
+pair["roas"] = pair["revenue"] / pair["spend"]
+pair["conversion_rate"] = pair["conversions"] / pair["clicks"] * 100   # % of clicks that buy
+roas_grid = pair["roas"].unstack().loc[channel_order, type_order]
+conv_grid = pair["conversion_rate"].unstack().loc[channel_order, type_order]
+print("ROAS by channel and campaign type:")
+print(roas_grid.round(2))
+print("Conversion rate (%) by channel and campaign type:")
+print(conv_grid.round(2))
+
+# Does channel or campaign type matter more? Compare best-to-worst gaps.
+channel_roas = df.groupby("channel")[["spend", "revenue"]].sum()
+channel_roas = channel_roas["revenue"] / channel_roas["spend"]
+type_roas = df.groupby("campaign_type")[["spend", "revenue"]].sum()
+type_roas = type_roas["revenue"] / type_roas["spend"]
+print(f"ROAS gap across channels: {channel_roas.max() / channel_roas.min():.1f}x")
+print(f"ROAS gap across campaign types: {type_roas.max() / type_roas.min():.1f}x")
+
+# Chart: small multiples, one bar chart per channel (best chart for comparing
+# categories). Each panel has its own y-axis so Email's big numbers don't
+# squash Television's small ones.
+fig, axes = plt.subplots(2, 3, figsize=(14, 8))
+bar_colors = ["#58aed2", "#fbec88", "#fa8ce6", "#9a8fff"]   # Retargeting highlighted in blue
+
+for ax, channel in zip(axes.flatten(), channel_order):
+    values = roas_grid.loc[channel]
+    bars = ax.bar(type_order, values, color=bar_colors)
+    ax.axhline(1, color="red", linestyle="--", linewidth=1)   # break-even line
+    ax.set_title(channel, fontsize=12, fontweight="bold")
+    ax.set_ylabel("ROAS (revenue per dollar spent)", fontsize=8)
+    ax.set_ylim(0, values.max() * 1.18)   # headroom for the value labels
+    ax.set_xticks(range(len(type_order)))
+    ax.set_xticklabels(["Retargeting", "Product Launch", "Promotion", "Awareness"], fontsize=7.5)
+    # White box behind each label so the red line doesn't cut through the number
+    for bar, v in zip(bars, values):
+        ax.text(bar.get_x() + bar.get_width() / 2, v + values.max() * 0.02, f"{v:.2f}",
+                ha="center", fontsize=9, bbox=dict(facecolor="white", edgecolor="none", pad=1))
+
+fig.suptitle("Retargeting (blue) is the best campaign type in all 6 channels"
+             "Red dashed line = break-even (ROAS 1.0). Each chart has its own scale.", fontsize=13)
+plt.tight_layout(rect=[0, 0, 1, 0.94])
+plt.savefig("charts/q3_campaign_type.png", dpi=150)
+plt.show()
+
+# Findings: I found that Retargeting (which is basically calling people back to your products after they have already interacted with it)
+# is the best campaign type in all 6 channels, and that the ROAS gap across channels is 18.5x, while the ROAS gap across campaign types is only 3.0x. This suggests that the channel you pick matters more than the campaign type you pick, but Retargeting is a consistently strong choice across all channels. My recommendation would be to focus on Retargeting campaigns, especially in high-performing channels like Email and Paid Search, to maximize efficiency and returns on ad spend.
+# these findings also support the fact that TV still has the lowest ROAS, howver if we focus on retargeting campaigns in the TV channel, I think we could increase our ROAS and make our ad spend effecient. I would recommend that we test retargeting campaigns in the TV channel to see if we can improve its performance, while still focusing on high-performing channels like Email and Paid Search for our main ad spend.
+
+
+# ── 8. SAVE CLEAN DATA ────────────────────────────────────────
+df.to_csv("data/clean_data.csv", index=False)
+print("Data cleaning, visualizations, and analysis complete. Clean data saved to data/clean_data.csv")
