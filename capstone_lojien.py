@@ -16,7 +16,6 @@ wrote my own interpretation of the findings, as well as checking the AI for mist
 import os
 import pandas as pd
 import matplotlib.pyplot as plt
-import seaborn as sns
 
 DATA_FILE = "data/capstone_marketing.csv"
 os.makedirs("charts", exist_ok=True)
@@ -92,10 +91,6 @@ print(df.isnull().sum())
 # ── 3. DERIVED COLUMNS ────────────────────────────────────────
 # Month number for the question about holiday season (Q1)
 df["month"] = df["date"].dt.month
-
-# Label each row as holiday season (Nov-Dec) or the rest of the year
-# Reason: Q1 compares holiday months against a normal month
-df["season"] = df["month"].apply(lambda m: "Holiday (Nov-Dec)" if m >= 11 else "Rest of Year")
 
 # Profit = revenue minus ad spend, in dollars
 # Reason: ROAS is a ratio; profit shows the actual cash won or lost (used for TV in Q2)
